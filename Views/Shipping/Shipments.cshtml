@@ -1,0 +1,56 @@
+@model List<Shipment_Simple.Models.Shipment>
+
+@{
+    ViewData["Title"] = "Shipments";
+}
+
+<h2>Shipment List</h2>
+
+<a asp-action="Quote">Create New Quote</a>
+
+<br /><br />
+
+@if (TempData["Error"] != null)
+{
+    <p style="color:red">@TempData["Error"]</p>
+}
+
+@if (Model.Count == 0)
+{
+    <p>No shipments found.</p>
+}
+else
+{
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Shipment ID</th>
+                <th>Carrier</th>
+                <th>Destination</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Booked Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var shipment in Model)
+            {
+                <tr>
+                    <td>@shipment.Id.ToString()[..8]</td>
+                    <td>@shipment.CarrierName</td>
+                    <td>@shipment.Parcel.DestinationPostalCode</td>
+                    <td>₹@shipment.Price.ToString("N2")</td>
+                    <td>@shipment.Status</td>
+                    <td>@shipment.BookedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</td>
+                    <td>
+                        <a asp-action="ShipmentDetails" asp-route-id="@shipment.Id">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

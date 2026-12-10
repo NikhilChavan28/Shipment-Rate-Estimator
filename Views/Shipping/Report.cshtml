@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Shipping Spend Report";
+
+    var reportData = ViewBag.ReportData as
+        List<(string CarrierCode, string CarrierName, decimal TotalSpend)>;
+}
+
+<h2>Shipping Spend Report</h2>
+
+<p>View total shipping expenditure for each carrier.</p>
+
+<form asp-action="Report" method="get">
+
+    <p>
+        <label>Start Date</label><br />
+        <input type="date" name="startDate" value="@ViewBag.StartDate" />
+    </p>
+
+    <p>
+        <label>End Date</label><br />
+        <input type="date" name="endDate" value="@ViewBag.EndDate" />
+    </p>
+
+    <button type="submit">Generate Report</button>
+
+</form>
+
+<div asp-validation-summary="All" style="color:red"></div>
+
+@if (reportData != null && reportData.Count > 0)
+{
+    <h3>Carrier-wise Spend</h3>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Carrier Code</th>
+                <th>Carrier Name</th>
+                <th>Total Shipping Spend</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in reportData)
+            {
+                <tr>
+                    <td>@item.CarrierCode</td>
+                    <td>@item.CarrierName</td>
+                    <td>₹@item.TotalSpend.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h3>
+        Total Spend: ₹@reportData.Sum(x => x.TotalSpend).ToString("N2")
+    </h3>
+}
+else
+{
+    <p>No shipping expenditure found for the selected date range.</p>
+}
+
+<br />
+
+<a asp-action="Shipments">View Shipments</a>

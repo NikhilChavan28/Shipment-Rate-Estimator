@@ -1,0 +1,80 @@
+@model Shipment_Simple.Models.Shipment
+
+@{
+    ViewData["Title"] = "Shipment Details";
+
+    var actions = new List<Shipment_Simple.Models.ShipmentStatus>();
+
+    if (Model.Status == Shipment_Simple.Models.ShipmentStatus.Booked)
+    {
+        actions.Add(Shipment_Simple.Models.ShipmentStatus.Dispatched);
+        actions.Add(Shipment_Simple.Models.ShipmentStatus.Cancelled);
+    }
+    else if (Model.Status == Shipment_Simple.Models.ShipmentStatus.Dispatched)
+    {
+        actions.Add(Shipment_Simple.Models.ShipmentStatus.Delivered);
+    }
+}
+
+<h2>Shipment Details</h2>
+
+@if (TempData["Error"] != null)
+{
+    <p style="color:red">@TempData["Error"]</p>
+}
+
+@if (TempData["Success"] != null)
+{
+    <p style="color:green">@TempData["Success"]</p>
+}
+
+<h3>Shipment Information</h3>
+
+<p>Shipment ID: @Model.Id</p>
+<p>Carrier: @Model.CarrierName</p>
+<p>Carrier Code: @Model.CarrierCode</p>
+<p>Destination PIN: @Model.Parcel.DestinationPostalCode</p>
+<p>Weight: @Model.Parcel.WeightKg kg</p>
+
+<p>
+    Dimensions:
+    @Model.Parcel.LengthCm x
+    @Model.Parcel.WidthCm x
+    @Model.Parcel.HeightCm cm
+</p>
+
+<p>Price: ₹@Model.Price.ToString("N2")</p>
+
+<p>
+    Booked At:
+    @Model.BookedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")
+</p>
+
+<p>Current Status: <strong>@Model.Status</strong></p>
+
+<hr />
+
+<h3>Available Actions</h3>
+
+@if (actions.Count == 0)
+{
+    <p>No further actions available.</p>
+}
+else
+{
+    @foreach (var action in actions)
+    {
+        <form asp-action="ChangeStatus" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" name="status" value="@action" />
+
+            <button type="submit">@action</button>
+        </form>
+    }
+}
+
+<br />
+
+<a asp-action="Shipments">Back to Shipments</a>
